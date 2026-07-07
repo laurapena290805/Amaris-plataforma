@@ -257,7 +257,8 @@ body {
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
   padding: 20px 24px 16px;
-  overflow: hidden;   /* evita que el contenedor crezca */
+  overflow-y: auto;
+  overflow-x: hidden;   /* evita que el contenedor crezca */
 }
 
 /* El topbar del chat es flex-shrink:0 por defecto, bien */
