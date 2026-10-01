@@ -3,6 +3,8 @@ import axios from 'axios';
 import './ChatBot.css';
 import EmotionCamera from './EmotionCamera';
 import EmotionVoice from './EmotionVoice';
+import AccountPanel from './Accountpanel';
+import { subscribeToAuthChanges } from './authService';
 
 const generateSessionId = () => `session_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
@@ -420,10 +422,17 @@ const ChatBot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [detectedEmotion,      setDetectedEmotion]      = useState(null);
   const [detectedVoiceEmotion, setDetectedVoiceEmotion] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [showAccountPanel, setShowAccountPanel] = useState(false);
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
 
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToAuthChanges(setCurrentUser);
+    return unsubscribe;
+  }, []);
 
   const sendMessage = async () => {
     const userMessage = inputText.trim();
@@ -482,7 +491,20 @@ const ChatBot = () => {
           ))}
         </nav>
         <div className="nav-actions">
-          <button className="nav-icon-btn"><Icon.User /></button>
+          <button
+            className="nav-icon-btn"
+            onClick={() => setShowAccountPanel(true)}
+            title={currentUser ? 'Mi cuenta y contactos de emergencia' : 'Iniciar sesión / Registrarme'}
+            style={{ position: 'relative' }}
+          >
+            <Icon.User />
+            {currentUser && (
+              <span style={{
+                position: 'absolute', top: -1, right: -1, width: 8, height: 8,
+                borderRadius: '50%', background: '#4caf50', border: '2px solid #fff',
+              }} />
+            )}
+          </button>
           <button className="nav-icon-btn"><Icon.Settings /></button>
           <button className="exit-btn"><Icon.Shield /> Salida Rápida</button>
         </div>
@@ -494,12 +516,26 @@ const ChatBot = () => {
           <a href="tel:112" className="emerg-btn">Comisaría de Familia</a>
           <a href="tel:123" className="emerg-btn">Línea 123 — Policía</a>
           <a href="tel:155" className="emerg-btn emerg-primary"><Icon.Phone /> Línea 155 — Mujer</a>
+          {!currentUser && (
+            <button
+              className="emerg-btn"
+              onClick={() => setShowAccountPanel(true)}
+              style={{ cursor: 'pointer', border: 'none' }}
+              title="Registra un contacto de confianza para que la app pueda avisarle en caso de emergencia"
+            >
+              🆘 Configura tu contacto de emergencia
+            </button>
+          )}
         </div>
       </div>
 
       <main className="main-content">
         {renderContent()}
       </main>
+
+      {showAccountPanel && (
+        <AccountPanel user={currentUser} onClose={() => setShowAccountPanel(false)} />
+      )}
     </div>
   );
 };

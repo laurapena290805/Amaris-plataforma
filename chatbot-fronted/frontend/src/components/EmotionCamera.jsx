@@ -1,21 +1,11 @@
 // EmotionCamera.jsx
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-
-// ─────────────────────────────────────────────────────────────
-// CONFIGURACIÓN
-// ─────────────────────────────────────────────────────────────
-// Cambia esto por la IP de tu PC en la red local.
-// En Windows: ipconfig  → IPv4
-// En Mac/Linux: ifconfig → inet
-// Ejemplo: 'http://192.168.1.105:8000'
+import { authFetch, API_URL as AUTH_API_URL } from './authService';
 
 const API_URL = 'http://192.168.56.1:8000';  // ← añade :8000
 
 const CAPTURE_INTERVAL_MS = 1000;
 
-// ─────────────────────────────────────────────────────────────
-// CONFIG EMOCIONES  (igual que antes)
-// ─────────────────────────────────────────────────────────────
 const EMOTION_CONFIG = {
   angry: {
     label: 'Enojo',
@@ -49,9 +39,6 @@ const EMOTION_CONFIG = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────
-// ESTILOS  (idénticos al original)
-// ─────────────────────────────────────────────────────────────
 const S = {
   container: {
     display: 'flex',
@@ -186,22 +173,95 @@ const S = {
     fontSize: 11,
     textAlign: 'right',
   },
+  emergencyOverlay: {
+    position: 'fixed',
+    inset: 0,
+    zIndex: 9999,
+    background: 'rgba(211,47,47,0.94)',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+    color: '#fff',
+    textAlign: 'center',
+    padding: 24,
+    animation: 'pulseBg 1.1s infinite',
+  },
+  emergencyIcon: {
+    fontSize: 64,
+    animation: 'pulseIcon 0.9s infinite',
+  },
+  emergencyTitle: {
+    fontSize: 26,
+    fontWeight: 800,
+    margin: 0,
+    letterSpacing: 0.5,
+  },
+  emergencySubtitle: {
+    fontSize: 15,
+    maxWidth: 420,
+    opacity: 0.95,
+  },
+  emergencyBtn: {
+    marginTop: 10,
+    padding: '12px 28px',
+    borderRadius: 999,
+    border: '2px solid #fff',
+    background: '#fff',
+    color: '#D32F2F',
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontSize: 15,
+  },
+  emergencyDismiss: {
+    marginTop: 4,
+    background: 'transparent',
+    border: 'none',
+    color: '#ffe5e5',
+    textDecoration: 'underline',
+    cursor: 'pointer',
+    fontSize: 13,
+  },
 };
 
 // ─────────────────────────────────────────────────────────────
 // COMPONENTE
 // ─────────────────────────────────────────────────────────────
-const EmotionCamera = ({ onEmotionDetected }) => {
+const EmotionCamera = ({ onEmotionDetected, onSignalDetected }) => {
   const videoRef    = useRef(null);
   const canvasRef   = useRef(null);
   const intervalRef = useRef(null);
   const streamRef   = useRef(null);
+  const audioCtxRef = useRef(null);
 
   const [active,  setActive]  = useState(false);
   const [loading, setLoading] = useState(false);
   const [result,  setResult]  = useState(null);
   const [error,   setError]   = useState('');
   const [apiOk,   setApiOk]   = useState(false);
+  const [signalAlert, setSignalAlert] = useState(false);
+
+  // ── Sonido de alerta (beep sintetizado, sin archivos externos) ──
+  const playAlertSound = useCallback(() => {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtxRef.current) audioCtxRef.current = new Ctx();
+      const ctx = audioCtxRef.current;
+      [0, 0.35, 0.7].forEach((delay) => {
+        const osc  = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.15;
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.25);
+      });
+    } catch (e) {
+      
+    }
+  }, []);
 
   // ── Verificar que el servidor está levantado ──────────────
   const checkApi = useCallback(async () => {
@@ -227,20 +287,45 @@ const EmotionCamera = ({ onEmotionDetected }) => {
     canvas.getContext('2d').drawImage(video, 0, 0);
     const image = canvas.toDataURL('image/jpeg', 0.7);
 
+    // Ubicación opcional
+    let lat = null, lng = null;
     try {
-      const res = await fetch(`${API_URL}/predict`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image }),
-      });
+      const pos = await new Promise((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 2000 })
+      );
+      lat = pos.coords.latitude;
+      lng = pos.coords.longitude;
+    } catch {
+    
+    }
+
+    const payload = JSON.stringify({ image, lat, lng });
+
+    try {
+      let res;
+      try {
+        res = await authFetch('/predict', { method: 'POST', body: payload });
+      } catch {
+        res = await fetch(`${AUTH_API_URL}/predict`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setResult(data);
       if (data?.emotion && onEmotionDetected) onEmotionDetected(data);
+
+      if (data?.signal_detected) {
+        setSignalAlert(true);
+        playAlertSound();
+        if (onSignalDetected) onSignalDetected(data);
+      }
     } catch (e) {
       setError(`⚠ Error de red: ${e.message}`);
     }
-  }, [onEmotionDetected]);
+  }, [onEmotionDetected, onSignalDetected, playAlertSound]);
 
   // ── Iniciar cámara ────────────────────────────────────────
   const startCamera = async () => {
@@ -279,6 +364,7 @@ const EmotionCamera = ({ onEmotionDetected }) => {
     if (videoRef.current) videoRef.current.srcObject = null;
     setActive(false);
     setResult(null);
+    setSignalAlert(false);
   };
 
   useEffect(() => () => stopCamera(), []);
@@ -342,6 +428,70 @@ const EmotionCamera = ({ onEmotionDetected }) => {
           })}
         </div>
       )}
+
+      {signalAlert && (
+        <div style={S.emergencyOverlay} role="alert">
+          <div style={S.emergencyIcon}>🆘</div>
+          <h2 style={S.emergencyTitle}>SEÑAL DE AYUDA DETECTADA</h2>
+          <p style={S.emergencySubtitle}>
+            Se identificó el gesto de auxilio (mano abierta con el pulgar
+            doblado, seguida de un puño cerrado sobre el pulgar).
+            Si necesitas ayuda, contacta a una línea de emergencia o a
+            alguien de confianza ahora mismo.
+          </p>
+
+          {result?.alert?.alert_sent && (
+            <p style={{ fontSize: 13, color: '#dfffe0' }}>
+              ✅ Se notificó a tus contactos de emergencia.
+            </p>
+          )}
+          {result?.alert && !result.alert.alert_sent && (
+            <p style={{ fontSize: 13, color: '#ffe9b0' }}>
+              ⚠ {result.alert.reason || 'No se pudo notificar automáticamente.'}
+            </p>
+          )}
+
+          <button
+            style={S.emergencyBtn}
+            onClick={async () => {
+              try {
+                const pos = await new Promise((resolve) =>
+                  navigator.geolocation.getCurrentPosition(
+                    (p) => resolve(p.coords), () => resolve({})
+                  )
+                );
+                const res = await authFetch('/alert/trigger', {
+                  method: 'POST',
+                  body: JSON.stringify({ image: '', lat: pos.latitude, lng: pos.longitude }),
+                });
+                const data = await res.json();
+                setResult((prev) => ({ ...prev, alert: data }));
+              } catch (e) {
+                setError('No se pudo enviar la alerta: inicia sesión y registra un contacto.');
+              }
+            }}
+          >
+            📞 Necesito ayuda ahora
+          </button>
+          <button
+            style={S.emergencyDismiss}
+            onClick={() => setSignalAlert(false)}
+          >
+            No fue una alerta, descartar
+          </button>
+        </div>
+      )}
+
+      <style>{`
+        @keyframes pulseBg {
+          0%, 100% { background: rgba(211,47,47,0.94); }
+          50% { background: rgba(150,20,20,0.97); }
+        }
+        @keyframes pulseIcon {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.15); }
+        }
+      `}</style>
     </div>
   );
 };
