@@ -1,21 +1,9 @@
-// EmotionVoice.jsx
-// Reconocimiento de emociones por voz en tiempo real
-// Graba 3 segundos → manda al servidor → muestra emoción
-// Misma arquitectura que EmotionCamera.jsx
-
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 
-// ─────────────────────────────────────────────────────────────
-// CONFIGURACIÓN
-// ─────────────────────────────────────────────────────────────
-// Cambia por la IP de tu PC (igual que EmotionCamera)
 const API_URL      = 'http://192.168.56.1:8001';
-const RECORD_MS    = 3000;   // duración de cada clip en ms
-const INTERVAL_MS  = 3500;   // pausa entre clips
+const RECORD_MS    = 3000;  
+const INTERVAL_MS  = 3500;  
 
-// ─────────────────────────────────────────────────────────────
-// CONFIG EMOCIONES (mismas que EmotionCamera)
-// ─────────────────────────────────────────────────────────────
 const EMOTION_CONFIG = {
   angry: {
     label: 'Enojo',
@@ -49,9 +37,6 @@ const EMOTION_CONFIG = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────
-// ESTILOS
-// ─────────────────────────────────────────────────────────────
 const S = {
   container: {
     display: 'flex',
@@ -199,9 +184,6 @@ const S = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────
-// COMPONENTE
-// ─────────────────────────────────────────────────────────────
 const EmotionVoice = ({ onEmotionDetected }) => {
   const canvasRef    = useRef(null);
   const streamRef    = useRef(null);
@@ -216,7 +198,6 @@ const EmotionVoice = ({ onEmotionDetected }) => {
   const [error,      setError]      = useState('');
   const [apiOk,      setApiOk]      = useState(false);
 
-  // ── Verificar API ─────────────────────────────────────────
   const checkApi = useCallback(async () => {
     try {
       const res = await fetch(`${API_URL}/health`);
@@ -229,7 +210,6 @@ const EmotionVoice = ({ onEmotionDetected }) => {
     }
   }, []);
 
-  // ── Visualizador de onda ──────────────────────────────────
   const drawWave = useCallback(() => {
     const canvas   = canvasRef.current;
     const analyser = analyserRef.current;
@@ -260,7 +240,6 @@ const EmotionVoice = ({ onEmotionDetected }) => {
     animRef.current = requestAnimationFrame(drawWave);
   }, []);
 
-  // ── Grabar un clip y predecir ─────────────────────────────
   const recordAndPredict = useCallback(() => {
     const stream = streamRef.current;
     if (!stream) return;
@@ -303,20 +282,17 @@ const EmotionVoice = ({ onEmotionDetected }) => {
     }, RECORD_MS);
   }, [onEmotionDetected]);
 
-  // ── Loop continuo ─────────────────────────────────────────
   const startLoop = useCallback(() => {
     recordAndPredict();
     loopRef.current = setInterval(recordAndPredict, INTERVAL_MS);
   }, [recordAndPredict]);
 
-  // ── Iniciar ───────────────────────────────────────────────
   const startListening = async () => {
     setError('');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
-      // Configurar analyser para visualización
       const ctx      = new AudioContext();
       const source   = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -337,7 +313,6 @@ const EmotionVoice = ({ onEmotionDetected }) => {
     }
   };
 
-  // ── Detener ───────────────────────────────────────────────
   const stopListening = () => {
     clearInterval(loopRef.current);
     cancelAnimationFrame(animRef.current);

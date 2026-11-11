@@ -8,7 +8,6 @@ import { auth } from './firebase';
 
 const API_URL = 'http://192.168.56.1:8000';
 
-// ── Registro ───────────────────────────────────────────────
 export async function registerUser(name, email, password) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
 
@@ -26,22 +25,18 @@ export async function registerUser(name, email, password) {
   return cred.user;
 }
 
-// ── Login ─────────────────────────────────────────────────
 export async function loginUser(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email, password);
   return cred.user;
 }
 
-// ── Logout ────────────────────────────────────────────────
 export function logoutUser() {
   return signOut(auth);
 }
 
-// ── Observador de sesión
 export function subscribeToAuthChanges(callback) {
   return onAuthStateChanged(auth, callback);
 }
-
 
 export async function authFetch(path, options = {}) {
   const user = auth.currentUser;

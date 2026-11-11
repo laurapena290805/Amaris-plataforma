@@ -3,12 +3,12 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.appspot.com",
-  messagingSenderId: "TU_SENDER_ID",
-  appId: "TU_APP_ID",
+  apiKey: "AIzaSyAMdqCu4UuNyr0Ng5_HVGhbqidSswikGs8",
+  authDomain: "amaris-8ca1c.firebaseapp.com",
+  projectId: "amaris-8ca1c",
+  storageBucket: "amaris-8ca1c.firebasestorage.app",
+  messagingSenderId: "922763554470",
+  appId: "1:922763554470:web:38d000a28d79e5b7cf4e67"
 };
 
 const app = initializeApp(firebaseConfig);

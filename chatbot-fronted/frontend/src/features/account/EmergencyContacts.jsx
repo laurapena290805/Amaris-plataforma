@@ -1,49 +1,47 @@
-// EmergencyContacts.jsx
-// Gestión del/los contacto(s) de emergencia — vinculados vía Telegram.
 import React, { useState, useEffect, useCallback } from 'react';
-import { authFetch } from './authService';
+import { authFetch } from '../../services/authService';
 
 const S = {
   container: {
     maxWidth: 480, margin: '20px auto', padding: 20,
-    background: '#1a1a2e', borderRadius: 16, color: '#e2d9f3',
+    background: '#ffffff', border: '1px solid var(--border)', boxShadow: 'var(--shadow)', borderRadius: 16, color: 'var(--text-1)',
   },
   title: { fontSize: 18, fontWeight: 700, marginBottom: 14 },
   row: { display: 'flex', gap: 8, marginBottom: 8 },
   input: {
     flex: 1, padding: '9px 10px', borderRadius: 8,
-    border: '1px solid #3a3a5c', background: '#0d0d1a', color: '#fff', fontSize: 13,
+    border: '1px solid #3a3a5c', background: 'var(--surface-3)', color: 'var(--text-1)', fontSize: 13,
   },
   btnAdd: {
     padding: '10px 16px', borderRadius: 999, border: 'none',
-    background: '#6b4fa8', color: '#fff', fontWeight: 700, cursor: 'pointer',
+    background: 'var(--purple)', color: '#fff', fontWeight: 700, cursor: 'pointer',
   },
   card: {
-    background: '#0d0d1a', borderRadius: 10, padding: '12px 14px', marginBottom: 8,
+    background: 'var(--surface-3)', borderRadius: 10, padding: '12px 14px', marginBottom: 8,
   },
   cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
   cardInfo: { fontSize: 13 },
   cardName: { fontWeight: 700 },
-  cardMeta: { color: '#a68fd6', fontSize: 12 },
+  cardMeta: { color: 'var(--text-2)', fontSize: 12 },
   btnDelete: {
-    background: 'transparent', border: 'none', color: '#ffb4b4',
+    background: 'transparent', border: 'none', color: '#c0314f',
     cursor: 'pointer', fontSize: 13,
   },
   statusLinked: {
-    marginTop: 8, fontSize: 12, color: '#8ef0a7', display: 'flex',
+    marginTop: 8, fontSize: 12, color: '#17784b', display: 'flex',
     alignItems: 'center', gap: 6,
   },
   statusPending: {
     marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
   },
-  pendingText: { fontSize: 12, color: '#ffe9b0' },
+  pendingText: { fontSize: 12, color: '#8a5200' },
   telegramBtn: {
     fontSize: 12, padding: '7px 12px', borderRadius: 999, border: 'none',
-    background: '#2AABEE', color: '#fff', fontWeight: 700, cursor: 'pointer',
+    background: '#1c78b8', color: '#fff', fontWeight: 700, cursor: 'pointer',
     textDecoration: 'none', whiteSpace: 'nowrap',
   },
-  empty: { color: '#8a86a8', fontSize: 13, textAlign: 'center', padding: 12 },
-  error: { color: '#ffb4b4', fontSize: 12, marginTop: 6 },
+  empty: { color: 'var(--text-3)', fontSize: 13, textAlign: 'center', padding: 12 },
+  error: { color: 'var(--text-3)', fontSize: 11, marginTop: 6, opacity: 0.85 },
 };
 
 export default function EmergencyContacts() {
@@ -65,8 +63,6 @@ export default function EmergencyContacts() {
 
   useEffect(() => {
     loadContacts();
-    // Refresca cada 10s para detectar cuando el contacto activa el bot,
-    // sin que la usuaria tenga que recargar la página manualmente.
     const interval = setInterval(loadContacts, 10000);
     return () => clearInterval(interval);
   }, [loadContacts]);

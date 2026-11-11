@@ -1,31 +1,30 @@
-// AuthForm.jsx
 import React, { useState } from 'react';
-import { registerUser, loginUser } from './authService';
+import { registerUser, loginUser } from '../../services/authService';
 
 const S = {
   container: {
     maxWidth: 380, margin: '40px auto', padding: 24,
-    background: '#1a1a2e', borderRadius: 16, color: '#e2d9f3',
+    background: '#ffffff', border: '1px solid var(--border)', boxShadow: 'var(--shadow)', borderRadius: 16, color: 'var(--text-1)',
   },
   title: { fontSize: 20, fontWeight: 700, marginBottom: 16, textAlign: 'center' },
   input: {
     width: '100%', padding: '10px 12px', marginBottom: 10,
-    borderRadius: 8, border: '1px solid #3a3a5c', background: '#0d0d1a',
+    borderRadius: 8, border: '1px solid #3a3a5c', background: 'var(--surface-3)',
     color: '#fff', fontSize: 14, boxSizing: 'border-box',
   },
   btn: {
     width: '100%', padding: '12px', borderRadius: 999, border: 'none',
-    background: '#6b4fa8', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 6,
+    background: 'var(--purple)', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 6,
   },
   toggle: {
-    marginTop: 14, textAlign: 'center', fontSize: 13, color: '#a68fd6',
+    marginTop: 14, textAlign: 'center', fontSize: 13, color: 'var(--text-2)',
     cursor: 'pointer', textDecoration: 'underline',
   },
-  error: { color: '#ffb4b4', fontSize: 13, marginTop: 8, textAlign: 'center' },
+  error: { color: 'var(--text-3)', fontSize: 12, marginTop: 8, textAlign: 'center', opacity: 0.9 },
 };
 
 export default function AuthForm({ onAuthSuccess }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
