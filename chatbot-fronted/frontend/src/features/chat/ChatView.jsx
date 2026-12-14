@@ -6,6 +6,7 @@ import { AmarisLogo, Icon } from '../../components/common/Icons';
 import { formatConvDate } from '../../utils/format';
 import { DEFAULT_FOLLOWUPS, EMOTION_MESSAGES_VOICE, QUICK_REPLIES } from './chatContent';
 import { BotText } from './BotText';
+import CrisisActions from '../safety/CrisisActions';
 
 const H = {
   panel: { margin: '0 16px 12px', padding: 14, background: '#fff', border: '1px solid #e3dcf5', borderRadius: 12, boxShadow: '0 4px 14px rgba(122,63,209,0.12)' },
@@ -31,7 +32,7 @@ export const ChatView = ({
   onClear, showCamera, setShowCamera, onEmotionDetected, detectedVoiceEmotion, onVoiceEmotionDetected,
   chatKey, conversations, conversationId, showHistory, onToggleHistory,
   onNew, onOpen, onDeleteConv, resumeConv, onResume, onDismissResume, onQuickReply,
-  relaxRequested, onRelaxHandled,
+  relaxRequested, onRelaxHandled, onNeedLogin,
 }) => {
   const [showVoice,  setShowVoice]  = useState(false);
   const [showRelax,  setShowRelax]  = useState(false);
@@ -161,6 +162,7 @@ export const ChatView = ({
                     : msg.text}
                 </div>
               </div>
+              {msg.crisis && <CrisisActions onNeedLogin={onNeedLogin} />}
               {msg.chips && isLast && !isLoading && (
                 <div style={H.chips}>
                   {QUICK_REPLIES.map((q) => (

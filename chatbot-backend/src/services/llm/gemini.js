@@ -1,9 +1,6 @@
-// Gemini: queda como RESPALDO por si el servicio de IA falla. Responde completo (sin partes).
-// La clave viaja en un encabezado, no en la dirección (antes iba en la URL y podía quedar en registros).
 const { LlmError, withTimeout } = require('./errors');
 
 const SAFETY = ['HARASSMENT', 'HATE_SPEECH', 'SEXUALLY_EXPLICIT', 'DANGEROUS_CONTENT'].map((c) => ({
-  // Sin bloqueos: las sobrevivientes necesitan poder describir lo que vivieron sin que el filtro corte la respuesta.
   category: `HARM_CATEGORY_${c}`, threshold: 'BLOCK_NONE',
 }));
 
@@ -11,8 +8,9 @@ async function* geminiChunks({ cfg, fetchImpl }, { system, messages, maxTokens, 
   const t = withTimeout(signal, cfg.timeoutMs);
   try {
     const generationConfig = { temperature: 0.7, maxOutputTokens: maxTokens, topP: 0.95, topK: 40 };
-    // En los modelos "flash" el pensamiento interno gasta tokens del tope y puede dejar la respuesta cortada.
-    if (/flash/i.test(cfg.model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
+    if (/gemini-(3|[4-9])/i.test(cfg.model)) generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+    else if (/flash/i.test(cfg.model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
     const res = await fetchImpl(`${cfg.baseUrl}/models/${encodeURIComponent(cfg.model)}:generateContent`, {
       method: 'POST',

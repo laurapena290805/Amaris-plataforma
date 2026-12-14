@@ -15,7 +15,7 @@ function loadConfig(env = process.env) {
     },
     gemini: {
       apiKey: env.GEMINI_API_KEY || '',
-      model: env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       baseUrl: (env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
       timeoutMs: num(env.GEMINI_TIMEOUT_MS, 30000),
     },
@@ -29,7 +29,7 @@ function loadConfig(env = process.env) {
       rateLimitPerMin: num(env.RATE_LIMIT_PER_MIN, 30),
     },
 
-    maxTokens: { amaris: num(env.AMARIS_MAX_TOKENS, 700), lex: num(env.LEX_MAX_TOKENS, 1200) },
+    maxTokens: { amaris: num(env.AMARIS_MAX_TOKENS, 700), lex: num(env.LEX_MAX_TOKENS, 700) },
   };
 }
 

@@ -4,6 +4,7 @@ import HelpMap from '../help/Helpmap';
 
 import AccountPanel from '../account/Accountpanel';
 import { generateSessionId } from '../../utils/ids';
+import { detectCrisis, CRISIS_REPLY } from '../safety/crisis';
 import { FEEL_OPENERS, FEEL_TO_EMOTION, URGENT_REPLY, makeWelcome } from './chatContent';
 import { splitOptions } from '../../utils/chatText';
 import { deleteChatSession, requestChatReply } from '../../services/chatApi';
@@ -210,6 +211,14 @@ const ChatBot = () => {
     setInputText('');
     if (textareaRef.current) textareaRef.current.style.height = 'auto';
 
+    if (detectCrisis(userMessage)) {
+      setMessages(prev => [...prev,
+        { text: userMessage, sender: 'user' },
+        { text: CRISIS_REPLY, sender: 'bot', animate: true, crisis: true },
+      ]);
+      return;
+    }
+
     const history = messagesRef.current.slice(-12).map(m => ({
       role: m.sender === 'user' ? 'user' : 'assistant',
       content: m.text,
@@ -300,7 +309,7 @@ const ChatBot = () => {
     if (subScreen === 'lex') return <LexChat onBack={() => setSubScreen(null)} />;
     if (screen === 'inicio') return <HomeView onGoChat={() => navigate('apoyo')} onGoLegal={() => navigate('recursos')} onGoMap={() => navigate('mapa')} onFeel={handleFeel} onRelax={goRelax} />;
     if (screen === 'mapa') return <HelpMap />;
-    if (screen === 'apoyo') return <ChatView messages={messages} inputText={inputText} isLoading={isLoading} messagesEndRef={messagesEndRef} textareaRef={textareaRef} onSend={sendMessage} onInputChange={handleTextareaChange} onKeyDown={handleKeyDown} onClear={clearHistory} chatKey={sessionId} conversations={conversations} conversationId={conversationId} showHistory={showHistory} onToggleHistory={toggleHistory} onNew={startNewConversation} onOpen={openConversation} onDeleteConv={deleteConversation} resumeConv={resumeConv} onResume={openConversation} onDismissResume={() => setResumeDismissed(true)} onQuickReply={handleQuickReply} relaxRequested={relaxRequested} onRelaxHandled={() => setRelaxRequested(false)} showCamera={showCamera} setShowCamera={setShowCamera} onEmotionDetected={handleCameraEmotion} detectedVoiceEmotion={detectedVoiceEmotion} onVoiceEmotionDetected={setDetectedVoiceEmotion} />;
+    if (screen === 'apoyo') return <ChatView messages={messages} inputText={inputText} isLoading={isLoading} messagesEndRef={messagesEndRef} textareaRef={textareaRef} onSend={sendMessage} onInputChange={handleTextareaChange} onKeyDown={handleKeyDown} onClear={clearHistory} chatKey={sessionId} conversations={conversations} conversationId={conversationId} showHistory={showHistory} onToggleHistory={toggleHistory} onNew={startNewConversation} onOpen={openConversation} onDeleteConv={deleteConversation} resumeConv={resumeConv} onResume={openConversation} onDismissResume={() => setResumeDismissed(true)} onQuickReply={handleQuickReply} relaxRequested={relaxRequested} onRelaxHandled={() => setRelaxRequested(false)} showCamera={showCamera} setShowCamera={setShowCamera} onEmotionDetected={handleCameraEmotion} detectedVoiceEmotion={detectedVoiceEmotion} onVoiceEmotionDetected={setDetectedVoiceEmotion} onNeedLogin={() => setShowAccountPanel(true)} />;
     if (screen === 'recursos') return <RecursosView onSelectLey={(id) => setSubScreen({ type: 'ley', id })} onOpenLex={() => setSubScreen('lex')} />;
   };
 

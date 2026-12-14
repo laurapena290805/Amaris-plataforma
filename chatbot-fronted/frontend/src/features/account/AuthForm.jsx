@@ -9,8 +9,8 @@ const S = {
   title: { fontSize: 20, fontWeight: 700, marginBottom: 16, textAlign: 'center' },
   input: {
     width: '100%', padding: '10px 12px', marginBottom: 10,
-    borderRadius: 8, border: '1px solid #3a3a5c', background: 'var(--surface-3)',
-    color: '#fff', fontSize: 14, boxSizing: 'border-box',
+    borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-3)',
+    color: 'var(--text-1)', fontSize: 14, boxSizing: 'border-box',
   },
   btn: {
     width: '100%', padding: '12px', borderRadius: 999, border: 'none',
@@ -20,7 +20,7 @@ const S = {
     marginTop: 14, textAlign: 'center', fontSize: 13, color: 'var(--text-2)',
     cursor: 'pointer', textDecoration: 'underline',
   },
-  error: { color: 'var(--text-3)', fontSize: 12, marginTop: 8, textAlign: 'center', opacity: 0.9 },
+  error: { color: '#b3261e', fontSize: 13, marginTop: 8, textAlign: 'center' },
 };
 
 export default function AuthForm({ onAuthSuccess }) {

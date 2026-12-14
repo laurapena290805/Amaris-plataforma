@@ -14,7 +14,7 @@ export const HELP_CENTERS = [
     id: 'comisaria-familia',
     name: 'Comisaría de Familia de Tuluá',
     category: 'proteccion',
-    address: 'Carrera 10 # 25-50, barrio Marandú',
+    address: 'Carrera 10 # 25-50, barrio Marandua',
     phone: '(602) 2339300',
     email: 'comisariadefamilia@tulua.gov.co',
     description: 'Atiende casos de violencia intrafamiliar y puede dictar medidas de protección.',
