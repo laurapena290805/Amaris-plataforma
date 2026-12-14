@@ -1,5 +1,5 @@
 import React from 'react';
-import ChatBot from './components/Chatbot';
+import ChatBot from "./features/chat/ChatBot";
 
 function App() {
   return <ChatBot />;

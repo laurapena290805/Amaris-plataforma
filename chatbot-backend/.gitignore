@@ -18,3 +18,10 @@ build/
 # Logs
 logs
 *.log
+
+# Pruebas
+test/
+tests/
+*.test.js
+*.test.mjs
+coverage/
