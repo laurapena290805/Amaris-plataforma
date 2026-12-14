@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 
-const API_URL      = 'http://192.168.56.1:8001';
+import { VOICE_URL as API_URL } from '../../config';
 const RECORD_MS    = 3000;  
 const INTERVAL_MS  = 3500;  
 

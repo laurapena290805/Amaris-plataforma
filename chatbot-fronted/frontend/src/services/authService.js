@@ -5,8 +5,7 @@ import {
   onAuthStateChanged,
 } from 'firebase/auth';
 import { auth } from './firebase';
-
-const API_URL = 'http://192.168.56.1:8000';
+import { API_URL } from '../config';
 
 export async function registerUser(name, email, password) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
