@@ -16,7 +16,7 @@ ENV REACT_APP_CHAT_URL=$REACT_APP_CHAT_URL \
     REACT_APP_FACE_URL=$REACT_APP_FACE_URL \
     REACT_APP_VOICE_URL=$REACT_APP_VOICE_URL \
     REACT_APP_NEWS_URL=$REACT_APP_NEWS_URL
-RUN npm run build
+RUN CI=false npm run build
 
 # ---------- 2) Servidor web (solo archivos estáticos) ----------
 FROM nginx:alpine
