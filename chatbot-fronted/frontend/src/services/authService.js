@@ -3,12 +3,15 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  updateProfile,
 } from 'firebase/auth';
 import { auth } from './firebase';
 import { API_URL } from '../config';
+import { warmUpLocation } from './location';
 
 export async function registerUser(name, email, password) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
+  try { await updateProfile(cred.user, { displayName: name }); } catch { /* el nombre también se guarda en el servidor */ }
 
   const idToken = await cred.user.getIdToken();
   const res = await fetch(`${API_URL}/register`, {
@@ -34,7 +37,10 @@ export function logoutUser() {
 }
 
 export function subscribeToAuthChanges(callback) {
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, (user) => {
+    if (user) warmUpLocation();
+    callback(user);
+  });
 }
 
 export async function authFetch(path, options = {}) {

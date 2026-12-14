@@ -8,6 +8,7 @@ const newSessionId = () =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 const CAPTURE_INTERVAL_MS = 1000;
+const AUTO_STOP_MS = 10000; 
 
 const S = {
   container: {
@@ -150,6 +151,8 @@ const EmotionCamera = ({ onEmotionDetected, onSignalDetected }) => {
   const videoRef    = useRef(null);
   const canvasRef   = useRef(null);
   const intervalRef = useRef(null);
+  const autoStopRef = useRef(null);
+  const stopCameraRef = useRef(() => {});
   const streamRef   = useRef(null);
   const signalTimerRef = useRef(null);
   const sessionIdRef = useRef('');
@@ -183,7 +186,7 @@ const EmotionCamera = ({ onEmotionDetected, onSignalDetected }) => {
       let lat = null, lng = null;
       try {
         const pos = await new Promise((resolve, reject) =>
-          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 2500 })
+          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000, maximumAge: 120000 })
         );
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
@@ -273,6 +276,8 @@ const EmotionCamera = ({ onEmotionDetected, onSignalDetected }) => {
       setActive(true);
       await checkApi();
       intervalRef.current = setInterval(captureAndPredict, CAPTURE_INTERVAL_MS);
+      clearTimeout(autoStopRef.current);
+      autoStopRef.current = setTimeout(() => stopCameraRef.current(), AUTO_STOP_MS);
     } catch (e) {
       setError(
         e.name === 'NotAllowedError'
@@ -285,6 +290,7 @@ const EmotionCamera = ({ onEmotionDetected, onSignalDetected }) => {
   };
 
   const stopCamera = () => {
+    clearTimeout(autoStopRef.current);
     clearInterval(intervalRef.current);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
@@ -293,6 +299,7 @@ const EmotionCamera = ({ onEmotionDetected, onSignalDetected }) => {
     hideSignal();
   };
 
+  stopCameraRef.current = stopCamera;
   useEffect(() => () => stopCamera(), []);
 
   return (

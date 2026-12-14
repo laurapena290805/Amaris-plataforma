@@ -27,7 +27,7 @@ export default function CrisisActions({ onNeedLogin }) {
     setEstado('sending');
     let lat = null, lng = null;
     try {
-      const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 2500 }));
+      const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 8000, maximumAge: 120000 }));
       lat = pos.coords.latitude; lng = pos.coords.longitude;
     } catch { /* sin ubicación, seguimos */ }
     try {

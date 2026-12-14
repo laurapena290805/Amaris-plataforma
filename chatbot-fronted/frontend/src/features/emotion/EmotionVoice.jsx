@@ -2,7 +2,8 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 
 import { VOICE_URL as API_URL } from '../../config';
 const RECORD_MS    = 3000;  
-const INTERVAL_MS  = 3500;  
+const INTERVAL_MS  = 3500;
+const AUTO_STOP_MS = 10000; // el micrófono se cierra solo a los 10 segundos  
 
 const EMOTION_CONFIG = {
   angry: {
@@ -190,6 +191,8 @@ const EmotionVoice = ({ onEmotionDetected }) => {
   const recorderRef  = useRef(null);
   const animRef      = useRef(null);
   const loopRef      = useRef(null);
+  const autoStopRef = useRef(null);
+  const stopListeningRef = useRef(() => {});
   const analyserRef  = useRef(null);
 
   const [active,     setActive]     = useState(false);
@@ -304,6 +307,8 @@ const EmotionVoice = ({ onEmotionDetected }) => {
       await checkApi();
       drawWave();
       startLoop();
+      clearTimeout(autoStopRef.current);
+      autoStopRef.current = setTimeout(() => stopListeningRef.current(), AUTO_STOP_MS);
     } catch (e) {
       setError(
         e.name === 'NotAllowedError'
@@ -314,6 +319,7 @@ const EmotionVoice = ({ onEmotionDetected }) => {
   };
 
   const stopListening = () => {
+    clearTimeout(autoStopRef.current);
     clearInterval(loopRef.current);
     cancelAnimationFrame(animRef.current);
     recorderRef.current?.stop();
@@ -324,6 +330,7 @@ const EmotionVoice = ({ onEmotionDetected }) => {
     setResult(null);
   };
 
+  stopListeningRef.current = stopListening;
   useEffect(() => () => stopListening(), []);
 
   const emoKey = result?.emotion;

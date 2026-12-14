@@ -67,7 +67,7 @@ const S = {
 };
 
 export default function SosButton({ onNeedLogin }) {
-  const [progress, setProgress] = useState(0);   // 0..1
+  const [progress, setProgress] = useState(0);   
   const [pressing, setPressing] = useState(false);
   const [sending, setSending] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -103,7 +103,7 @@ export default function SosButton({ onNeedLogin }) {
       let lat = null, lng = null;
       try {
         const pos = await new Promise((resolve, reject) =>
-          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 2500 })
+          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000, maximumAge: 120000 })
         );
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
